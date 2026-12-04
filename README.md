@@ -137,11 +137,6 @@ game plays a "hot/cold" sound as you get close. Trapping and battles need the ga
 `tools/verify_run.ps1` builds it, runs it in the Azahar emulator, and checks every texture
 the game decodes against the game files. See [port/README.md](port/README.md).
 
-## Similar project
-
-For another 3DS port of a classic game, see
-[Super Mario 64 3DS Port Ultimate](https://github.com/Epic0522/Super-Mario-64-3ds-port---Ultimate).
-
 ## Credits
 
 - [devkitPro](https://devkitpro.org/): devkitARM, libctru and citro3d.
