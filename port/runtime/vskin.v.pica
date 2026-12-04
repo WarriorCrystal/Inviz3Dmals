@@ -1,0 +1,271 @@
+; PSP 3D vertices decoded, skinned and lit on the GPU.
+;
+; The CPU copies the game's vertex bytes unchanged; the attribute loader reads the PSP
+; formats (s8/s16/float positions and normals, u8/float texcoords and weights, 8888
+; colour) and this shader applies the PSP's scales, bone blending, world transform
+; and vertex lighting (same model as light() in gpu_3ds.c).
+;
+; Register layout is shared with vshader.v.pica: mvp in c0-c3, k in c4. No .constf
+; here: constants of one program would overwrite uniforms of the other on a switch.
+
+.fvec mvp[4]            ; c0-c3   proj * view, PSP viewport, screen rotation (world is in bone)
+.fvec k                 ; c4      (1, 1/255, 0, tiny)
+.fvec bone[24]          ; c5-c28  rows of world*bone[i] (3 per bone); world alone in bone 0 when not skinned
+.fvec scl               ; position scale, normal scale
+.fvec wsc0, wsc1        ; weight scales, 0 for weights the vertex does not have
+.fvec uvsc, uvoff       ; texcoord scale (xy) and offset (xy)
+.fvec uvwrap            ; u16 texcoords (loaded as s16): uvsc * 65536 added where negative, else 0
+.fvec defcol            ; colour when the vertex has none (0..1)
+.fvec emis              ; emissive rgb, w = material alpha
+.fvec gamb              ; global ambient rgb
+.fvec matamb, matdif    ; material ambient / diffuse rgb
+.fvec sel               ; x = 1: ambient + alpha from vertex colour, y = 1: diffuse from vertex colour
+.fvec lpos[4]           ; light position (point) or normalised direction (directional)
+.fvec lamb[4], ldif[4]  ; light ambient / diffuse rgb
+.fvec latt[4]           ; attenuation (k0, k1, k2, 0)
+
+.bool b_std, b_skin, b_w1, b_tc, b_col, b_lit
+.bool b_l0, b_l1, b_l2, b_l3, b_p0, b_p1, b_p2, b_p3
+
+.alias ONE    k.xxxx
+.alias INV255 k.yyyy
+.alias ZERO   k.zzzz
+.alias EPS    k.wwww
+
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+.alias inpos v0
+.alias intc  v1
+.alias inclr v2
+.alias innrm v3
+.alias inw0  v4
+.alias inw1  v5
+
+; registers: r0 model pos / diffuse material, r1 model normal / light term,
+; r2 weights / light term, r3-r5 matrix rows, r6 world pos, r7 world normal,
+; r8 texcoord temp, r9 vertex colour, r10 temp (ndl in x), r11 ambient material,
+; r12 result colour, r13 light vector / alpha temp, r14 (d2, 1/d, d), r15 (1, d, d2, att)
+
+.proc main
+	; b_std: CPU-decoded vertices (pos float3, uv float2, rgba8), as vshader.v.pica.
+	; Same program for every draw: switching programs re-uploads the shader code.
+	ifu b_std
+		mov r0.xyz, inpos
+		mov r0.w, ONE
+		dp4 outpos.x, mvp[0], r0
+		dp4 outpos.y, mvp[1], r0
+		dp4 outpos.z, mvp[2], r0
+		dp4 outpos.w, mvp[3], r0
+		mov outtc0, intc
+		mul outclr, INV255, inclr
+	.else
+	mul r0.xyz, scl.xxxx, inpos
+	mov r0.w, ONE
+	mul r1.xyz, scl.yyyy, innrm
+	mov r1.w, ZERO
+
+	ifu b_skin
+		mul r2, wsc0, inw0
+		mul r3, bone[0], r2.xxxx
+		mul r4, bone[1], r2.xxxx
+		mul r5, bone[2], r2.xxxx
+		mad r3, r2.yyyy, bone[3], r3
+		mad r4, r2.yyyy, bone[4], r4
+		mad r5, r2.yyyy, bone[5], r5
+		mad r3, r2.zzzz, bone[6], r3
+		mad r4, r2.zzzz, bone[7], r4
+		mad r5, r2.zzzz, bone[8], r5
+		mad r3, r2.wwww, bone[9], r3
+		mad r4, r2.wwww, bone[10], r4
+		mad r5, r2.wwww, bone[11], r5
+		ifu b_w1
+			mul r2, wsc1, inw1
+			mad r3, r2.xxxx, bone[12], r3
+			mad r4, r2.xxxx, bone[13], r4
+			mad r5, r2.xxxx, bone[14], r5
+			mad r3, r2.yyyy, bone[15], r3
+			mad r4, r2.yyyy, bone[16], r4
+			mad r5, r2.yyyy, bone[17], r5
+			mad r3, r2.zzzz, bone[18], r3
+			mad r4, r2.zzzz, bone[19], r4
+			mad r5, r2.zzzz, bone[20], r5
+			mad r3, r2.wwww, bone[21], r3
+			mad r4, r2.wwww, bone[22], r4
+			mad r5, r2.wwww, bone[23], r5
+		.end
+	.else
+		mov r3, bone[0]
+		mov r4, bone[1]
+		mov r5, bone[2]
+	.end
+
+	; world-space position, then clip space
+	dp4 r6.x, r3, r0
+	dp4 r6.y, r4, r0
+	dp4 r6.z, r5, r0
+	mov r6.w, ONE
+	dp4 outpos.x, mvp[0], r6
+	dp4 outpos.y, mvp[1], r6
+	dp4 outpos.z, mvp[2], r6
+	dp4 outpos.w, mvp[3], r6
+
+	; texture coordinates
+	ifu b_tc
+		mul r8, uvsc, intc
+		slt r10, intc, ZERO
+		mad r8, r10, uvwrap, r8
+		add outtc0, uvoff, r8
+	.else
+		mov outtc0, uvoff
+	.end
+
+	; vertex colour, or the material colour when the vertex has none
+	ifu b_col
+		mul r9, INV255, inclr
+	.else
+		mov r9, defcol
+	.end
+
+	ifu b_lit
+		; world-space normal, normalised
+		dp3 r7.x, r3, r1
+		dp3 r7.y, r4, r1
+		dp3 r7.z, r5, r1
+		mov r7.w, ZERO
+		dp3 r10.x, r7, r7
+		add r10.x, EPS, r10.x
+		rsq r10.x, r10.x
+		mul r7.xyz, r7, r10.xxxx
+
+		; ambient material r11 and diffuse material r0 (from the vertex colour if selected)
+		add r11, -matamb, r9
+		mul r11, sel.xxxx, r11
+		add r11, matamb, r11
+		add r0, -matdif, r9
+		mul r0, sel.yyyy, r0
+		add r0, matdif, r0
+
+		; emissive + global ambient
+		mul r12, gamb, r11
+		add r12, emis, r12
+
+		ifu b_l0
+			ifu b_p0
+				add r13, lpos[0], -r6
+				dp3 r14.x, r13, r13
+				rsq r14.y, r14.x
+				mul r14.z, r14.x, r14.y
+				mov r15.x, ONE
+				mov r15.y, r14.z
+				mov r15.z, r14.x
+				mov r15.w, ZERO
+				dp3 r15.w, latt[0], r15
+				rcp r15.w, r15.w
+				min r15.w, ONE, r15.w
+				dp3 r10.x, r7, r13
+				mul r10.x, r10.x, r14.y
+			.else
+				dp3 r10.x, lpos[0], r7
+				mov r15.w, ONE
+			.end
+			max r10.x, ZERO, r10.x
+			mul r1, lamb[0], r11
+			mul r2, ldif[0], r0
+			mad r1, r2, r10.xxxx, r1
+			mad r12, r1, r15.wwww, r12
+		.end
+
+		ifu b_l1
+			ifu b_p1
+				add r13, lpos[1], -r6
+				dp3 r14.x, r13, r13
+				rsq r14.y, r14.x
+				mul r14.z, r14.x, r14.y
+				mov r15.x, ONE
+				mov r15.y, r14.z
+				mov r15.z, r14.x
+				mov r15.w, ZERO
+				dp3 r15.w, latt[1], r15
+				rcp r15.w, r15.w
+				min r15.w, ONE, r15.w
+				dp3 r10.x, r7, r13
+				mul r10.x, r10.x, r14.y
+			.else
+				dp3 r10.x, lpos[1], r7
+				mov r15.w, ONE
+			.end
+			max r10.x, ZERO, r10.x
+			mul r1, lamb[1], r11
+			mul r2, ldif[1], r0
+			mad r1, r2, r10.xxxx, r1
+			mad r12, r1, r15.wwww, r12
+		.end
+
+		ifu b_l2
+			ifu b_p2
+				add r13, lpos[2], -r6
+				dp3 r14.x, r13, r13
+				rsq r14.y, r14.x
+				mul r14.z, r14.x, r14.y
+				mov r15.x, ONE
+				mov r15.y, r14.z
+				mov r15.z, r14.x
+				mov r15.w, ZERO
+				dp3 r15.w, latt[2], r15
+				rcp r15.w, r15.w
+				min r15.w, ONE, r15.w
+				dp3 r10.x, r7, r13
+				mul r10.x, r10.x, r14.y
+			.else
+				dp3 r10.x, lpos[2], r7
+				mov r15.w, ONE
+			.end
+			max r10.x, ZERO, r10.x
+			mul r1, lamb[2], r11
+			mul r2, ldif[2], r0
+			mad r1, r2, r10.xxxx, r1
+			mad r12, r1, r15.wwww, r12
+		.end
+
+		ifu b_l3
+			ifu b_p3
+				add r13, lpos[3], -r6
+				dp3 r14.x, r13, r13
+				rsq r14.y, r14.x
+				mul r14.z, r14.x, r14.y
+				mov r15.x, ONE
+				mov r15.y, r14.z
+				mov r15.z, r14.x
+				mov r15.w, ZERO
+				dp3 r15.w, latt[3], r15
+				rcp r15.w, r15.w
+				min r15.w, ONE, r15.w
+				dp3 r10.x, r7, r13
+				mul r10.x, r10.x, r14.y
+			.else
+				dp3 r10.x, lpos[3], r7
+				mov r15.w, ONE
+			.end
+			max r10.x, ZERO, r10.x
+			mul r1, lamb[3], r11
+			mul r2, ldif[3], r0
+			mad r1, r2, r10.xxxx, r1
+			mad r12, r1, r15.wwww, r12
+		.end
+
+		; alpha: material alpha, or the vertex alpha when ambient comes from the vertex
+		add r13, -emis, r9
+		mul r13, sel.xxxx, r13
+		add r13, emis, r13
+		min r12, ONE, r12
+		max r12, ZERO, r12
+		mov r12.w, r13.w
+		mov outclr, r12
+	.else
+		mov outclr, r9
+	.end
+	.end
+	end
+.end

@@ -1,0 +1,380 @@
+{
+ "InterruptManager": {
+  "CA04A2B9": "sceKernelRegisterSubIntrHandler",
+  "D61E6961": "sceKernelReleaseSubIntrHandler",
+  "FB8E22EC": "sceKernelEnableSubIntr"
+ },
+ "IoFileMgrForUser": {
+  "109F50BC": "sceIoOpen",
+  "27EB27B8": "sceIoLseek",
+  "42EC03AC": "sceIoWrite",
+  "54F5FB11": "sceIoDevctl",
+  "55F4717D": "sceIoChdir",
+  "6A638D83": "sceIoRead",
+  "779103A0": "sceIoRename",
+  "810C4BC3": "sceIoClose",
+  "ACE946E8": "sceIoGetstat"
+ },
+ "Kernel_Library": {
+  "092968F4": "sceKernelCpuSuspendIntr",
+  "1839852A": "sceKernelMemcpy",
+  "293B45B8": "sceKernelGetThreadId",
+  "5F10D406": "sceKernelCpuResumeIntr",
+  "A089ECA4": "sceKernelMemset"
+ },
+ "LoadExecForUser": {
+  "05572A5F": "sceKernelExitGame",
+  "4AC57943": "sceKernelRegisterExitCallback"
+ },
+ "ModuleMgrForUser": {
+  "2E0911AA": "sceKernelUnloadModule",
+  "8F2DF740": "sceKernelStopUnloadSelfModuleWithStatus?",
+  "D1FF982A": "sceKernelStopModule",
+  "D8B73127": "sceKernelGetModuleIdByAddress",
+  "F0A26395": "sceKernelGetModuleId"
+ },
+ "StdioForUser": {
+  "172D316E": "sceKernelStdin",
+  "A6BAB2E9": "sceKernelStdout",
+  "F78BA90A": "sceKernelStderr"
+ },
+ "SysMemUserForUser": {
+  "13A5ABEF": "sceKernelPrintf",
+  "237DBD4F": "sceKernelAllocPartitionMemory",
+  "35669D4C": "sceKernelSetCompiledSdkVersion600_602?",
+  "9D9A5BA1": "sceKernelGetBlockHeadAddr",
+  "B6D61D02": "sceKernelFreePartitionMemory",
+  "F77D77CB": "sceKernelSetCompilerVersion"
+ },
+ "ThreadManForUser": {
+  "1FB15A32": "sceKernelSetEventFlag",
+  "278C0DF5": "sceKernelWaitThreadEnd",
+  "28B6489C": "sceKernelDeleteSema",
+  "328C546A": "sceKernelWaitEventFlagCB",
+  "349D6D6C": "sceKernelCheckCallback",
+  "369ED59D": "sceKernelGetSystemTimeLow",
+  "3F53E640": "sceKernelSignalSema",
+  "402FCF22": "sceKernelWaitEventFlag",
+  "446D8DE6": "sceKernelCreateThread",
+  "4E3A1105": "sceKernelWaitSema",
+  "55C20A00": "sceKernelCreateEventFlag",
+  "5BF4DD27": "sceKernelLockMutexCB",
+  "68DA9E36": "sceKernelDelayThreadCB",
+  "6B30100F": "sceKernelUnlockMutex",
+  "75156E8F": "sceKernelResumeThread",
+  "812346E4": "sceKernelClearEventFlag",
+  "8218B4DD": "sceKernelReferGlobalProfiler",
+  "82826F70": "sceKernelSleepThreadCB",
+  "9944F31F": "sceKernelSuspendThread",
+  "9ACE131E": "sceKernelSleepThread",
+  "9FA03CD3": "sceKernelDeleteThread",
+  "AA73C935": "sceKernelExitThread",
+  "B011B11F": "sceKernelLockMutex",
+  "B7D098C6": "sceKernelCreateMutex",
+  "CEADEB47": "sceKernelDelayThread",
+  "D59EAD2F": "sceKernelWakeupThread",
+  "D6DA4BA1": "sceKernelCreateSema",
+  "E81CAF8F": "sceKernelCreateCallback",
+  "EF9E4C70": "sceKernelDeleteEventFlag",
+  "F475845D": "sceKernelStartThread",
+  "F8170FBE": "sceKernelDeleteMutex"
+ },
+ "UtilsForUser": {
+  "27CC57F0": "sceKernelLibcTime",
+  "3EE30821": "sceKernelDcacheWritebackRange",
+  "71EC4271": "sceKernelLibcGettimeofday",
+  "79D1C3FA": "sceKernelDcacheWritebackAll",
+  "91E4F6A7": "sceKernelLibcClock"
+ },
+ "sceAtrac3plus": {
+  "132F1ECA": "sceAtracReinit",
+  "61EB33F5": "sceAtracReleaseAtracID",
+  "6A8C3CD5": "sceAtracDecodeData",
+  "7A20E7AF": "sceAtracSetDataAndGetID",
+  "868120B5": "sceAtracSetLoopNum",
+  "D6A5F2F7": "sceAtracGetMaxSample"
+ },
+ "sceAudio": {
+  "01562BA3": "sceAudioOutput2Reserve",
+  "136CAF51": "sceAudioOutputBlocking",
+  "13F592BC": "sceAudioOutputPannedBlocking",
+  "2D53F36E": "sceAudioOutput2OutputBlocking",
+  "43196845": "sceAudioOutput2Release",
+  "5EC81C55": "sceAudioChReserve",
+  "6FC46853": "sceAudioChRelease",
+  "95FD0C2D": "sceAudioChangeChannelConfig",
+  "B011922F": "sceAudioGetChannelRestLength",
+  "B7E1D8E7": "sceAudioChangeChannelVolume",
+  "CB2E439E": "sceAudioSetChannelDataLen",
+  "E2D56B2D": "sceAudioOutputPanned"
+ },
+ "sceAudioRouting": {
+  "36FD8AA9": "sceAudioRoutingSetMode",
+  "BB548475": "sceAudioRoutingSetVolumeMode"
+ },
+ "sceCtrl": {
+  "1F4011E6": "sceCtrlSetSamplingMode",
+  "1F803938": "sceCtrlReadBufferPositive",
+  "3A622550": "sceCtrlPeekBufferPositive",
+  "6A2774F3": "sceCtrlSetSamplingCycle"
+ },
+ "sceDisplay": {
+  "0E20F177": "sceDisplaySetMode",
+  "289D82FE": "sceDisplaySetFrameBuf",
+  "984C27E7": "sceDisplayWaitVblankStart",
+  "9C6EAAD7": "sceDisplayGetVcount"
+ },
+ "sceG729": {
+  "13F1028A": "sceG729DecodeExit",
+  "17C11696": "sceG729DecodeInitResource",
+  "3489D1F3": "sceG729DecodeCore",
+  "55E14F75": "sceG729DecodeInit",
+  "5A409D1B": "sceG729EncodeExit",
+  "890B86AE": "sceG729DecodeTermResource",
+  "94714D50": "sceG729EncodeTermResource",
+  "AA1E5462": "sceG729EncodeInitResource",
+  "CFCD367C": "sceG729EncodeInit",
+  "DB7259D5": "sceG729EncodeCore"
+ },
+ "sceGameUpdate": {
+  "596AD78C": "sceGameUpdateRun",
+  "5F5D98A6": "sceGameUpdateAbort",
+  "BB4B68DE": "sceGameUpdateTerm",
+  "CBE69FB3": "sceGameUpdateInit"
+ },
+ "sceGe_user": {
+  "03444EB4": "sceGeListSync",
+  "05DB22CE": "sceGeUnsetCallback",
+  "1C0D95A6": "sceGeListEnQueueHead",
+  "1F6752AD": "sceGeEdramGetSize",
+  "4C06E472": "sceGeContinue",
+  "A4FC06A4": "sceGeSetCallback",
+  "AB49E76A": "sceGeListEnQueue",
+  "B287BD61": "sceGeDrawSync",
+  "B448EC0D": "sceGeBreak",
+  "E0D68148": "sceGeListUpdateStallAddr",
+  "E47E40E4": "sceGeEdramGetAddr"
+ },
+ "sceHttp": {
+  "AB1ABE07": "sceHttpInit",
+  "D1C8945E": "sceHttpEnd",
+  "E4D21302": "sceHttpsInit",
+  "F9D8EB63": "sceHttpsEnd"
+ },
+ "sceImpose": {
+  "36AA6E91": "sceImposeSetLanguageMode"
+ },
+ "sceJpeg": {
+  "04B5AE02": "sceJpegMJpegCsc",
+  "48B602B7": "sceJpegDeleteMJpeg",
+  "7D2F3D7F": "sceJpegFinishMJpeg",
+  "91EED83C": "sceJpegDecodeMJpegYCbCr",
+  "9D47469C": "sceJpegCreateMJpeg",
+  "AC9E70E6": "sceJpegInitMJpeg"
+ },
+ "sceMpeg": {
+  "0E3C2E9D": "sceMpegAvcDecode",
+  "13407F13": "sceMpegRingbufferDestruct",
+  "167AFD9E": "sceMpegInitAu",
+  "21FF80E4": "sceMpegQueryStreamOffset",
+  "37295ED8": "sceMpegRingbufferConstruct",
+  "42560F23": "sceMpegRegistStream",
+  "591A4AA2": "sceMpegUnRegistStream",
+  "606A4649": "sceMpegDelete",
+  "611E9E11": "sceMpegQueryStreamSize",
+  "682A619B": "sceMpegInit",
+  "707B7629": "sceMpegFlushAllStream",
+  "740FCCD1": "sceMpegAvcDecodeStop",
+  "800C44DF": "sceMpegAtracDecode",
+  "874624D6": "sceMpegFinish",
+  "A11C7026": "sceMpegAvcDecodeMode",
+  "A780CF7E": "sceMpegMallocAvcEsBuf",
+  "B240A59E": "sceMpegRingbufferPut",
+  "B5F6DC87": "sceMpegRingbufferAvailableSize",
+  "C132E22F": "sceMpegQueryMemSize",
+  "CEB870B1": "sceMpegFreeAvcEsBuf",
+  "D7A29F46": "sceMpegRingbufferQueryMemSize",
+  "D8C5F121": "sceMpegCreate",
+  "E1CE83A7": "sceMpegGetAtracAu",
+  "F8DCB679": "sceMpegQueryAtracEsSize",
+  "FE246728": "sceMpegGetAvcAu"
+ },
+ "sceNet": {
+  "281928A9": "sceNetTerm",
+  "39AF39A6": "sceNetInit"
+ },
+ "sceNetAdhoc": {
+  "157E6225": "sceNetAdhocPtpClose",
+  "4DA4C788": "sceNetAdhocPtpSend",
+  "6F92741B": "sceNetAdhocPdpCreate",
+  "7F27BB5E": "sceNetAdhocPdpDelete",
+  "877F6D66": "sceNetAdhocPtpOpen",
+  "8BEA2B3E": "sceNetAdhocPtpRecv",
+  "9AC2EEAC": "sceNetAdhocPtpFlush",
+  "9DF81198": "sceNetAdhocPtpAccept",
+  "A62C6F57": "sceNetAdhocTerm",
+  "ABED3790": "sceNetAdhocPdpSend",
+  "DFE53E03": "sceNetAdhocPdpRecv",
+  "E08BDAC1": "sceNetAdhocPtpListen",
+  "E1D621D7": "sceNetAdhocInit",
+  "FC6FC07B": "sceNetAdhocPtpConnect"
+ },
+ "sceNetAdhocctl": {
+  "0AD043ED": "sceNetAdhocctlConnect",
+  "20B317A0": "sceNetAdhocctlAddHandler",
+  "34401D65": "sceNetAdhocctlDisconnect",
+  "6402490B": "sceNetAdhocctlDelHandler",
+  "8916C003": "sceNetAdhocctlGetNameByAddr",
+  "9D689E13": "sceNetAdhocctlTerm",
+  "DED9D28E": "sceNetAdhocctlGetParameter",
+  "E162CB14": "sceNetAdhocctlGetPeerList",
+  "E26F226E": "sceNetAdhocctlInit"
+ },
+ "sceNetApctl": {
+  "24FE91A1": "sceNetApctlDisconnect",
+  "2BEFDF23": "sceNetApctlGetInfo",
+  "5963991B": "sceNetApctlDelHandler",
+  "5DEAC81B": "sceNetApctlGetState",
+  "8ABADD51": "sceNetApctlAddHandler",
+  "B3EDD0EC": "sceNetApctlTerm",
+  "CFB957C6": "sceNetApctlConnect",
+  "E2F91F9B": "sceNetApctlInit"
+ },
+ "sceNetInet": {
+  "17943399": "sceNetInetInit",
+  "1A33F9AE": "sceNetInetBind",
+  "2FE71FE7": "sceNetInetSetsockopt",
+  "410B34AA": "sceNetInetConnect",
+  "5BE8D595": "sceNetInetSelect",
+  "7AA671BC": "sceNetInetSend",
+  "8B7B220F": "sceNetInetSocket",
+  "8D7284EA": "sceNetInetClose",
+  "A9ED66B9": "sceNetInetTerm",
+  "CDA85C99": "sceNetInetRecv",
+  "D10A1A7A": "sceNetInetListen",
+  "DB094E1B": "sceNetInetAccept",
+  "FBABE411": "sceNetInetGetErrno"
+ },
+ "sceNetResolver": {
+  "6138194A": "sceNetResolverTerm",
+  "F3370E61": "sceNetResolverInit"
+ },
+ "scePower": {
+  "04B7766E": "scePowerRegisterCallback",
+  "BD681969": "scePowerGetBusClockFrequencyInt",
+  "DFA8BAF8": "scePowerUnregisterCallback",
+  "EBD177D6": "scePowerSetClockFrequency?",
+  "FDB5BFE9": "scePowerGetCpuClockFrequencyInt"
+ },
+ "scePspNpDrm_user": {
+  "08D98894": "sceNpDrmEdataSetupKey",
+  "219EF5CC": "sceNpDrmEdataGetDataSize",
+  "A1336091": "sceNpDrmSetLicenseeKey"
+ },
+ "sceRtc": {
+  "3F7AD767": "sceRtcGetCurrentTick",
+  "57726BC1": "sceRtcGetDayOfWeek",
+  "6FF40ACC": "sceRtcGetTick",
+  "7ED29E40": "sceRtcSetTick",
+  "C41C2853": "sceRtcGetTickResolution",
+  "E51B4B7A": "sceRtcTickAddDays",
+  "E6605BCA": "sceRtcTickAddMinutes",
+  "E7C27D1B": "sceRtcGetCurrentClockLocalTime"
+ },
+ "sceSasCore": {
+  "019B25EB": "__sceSasSetADSR",
+  "07F58C24": "__sceSasGetAllEnvelopeHeights",
+  "267A6DD2": "__sceSasRevParam",
+  "2C8E6AB3": "__sceSasGetPauseFlag",
+  "33D4AB37": "__sceSasRevType",
+  "42778A9F": "__sceSasInit",
+  "440CA7D8": "__sceSasSetVolume",
+  "50A14DFC": "__sceSasCoreWithMix",
+  "5F9529F6": "__sceSasSetSL",
+  "68A46B95": "__sceSasGetEndFlag",
+  "74AE582A": "__sceSasGetEnvelopeHeight",
+  "76F01ACA": "__sceSasSetKeyOn",
+  "787D04D5": "__sceSasSetPause",
+  "99944089": "__sceSasSetVoice",
+  "9EC3676A": "__sceSasSetADSRmode",
+  "A0CF2FA4": "__sceSasSetKeyOff",
+  "A3589D81": "__sceSasCore",
+  "AD84D37F": "__sceSasSetPitch",
+  "B7660A23": "__sceSasSetNoise",
+  "BD11B7C2": "__sceSasGetGrain",
+  "CBCD4F79": "__sceSasSetSimpleADSR",
+  "D1E0A01E": "__sceSasSetGrain",
+  "D5A229C9": "__sceSasRevEVOL",
+  "E175EF66": "__sceSasGetOutputmode",
+  "E1CD9561": "__sceSasSetVoicePCM",
+  "E855BF76": "__sceSasSetOutputmode",
+  "F983B186": "__sceSasRevVON"
+ },
+ "sceSsl": {
+  "191CDEFF": "sceSslEnd",
+  "957ECBE2": "sceSslInit"
+ },
+ "sceSuspendForUser": {
+  "090CCB3F": "sceKernelPowerTick"
+ },
+ "sceUmdUser": {
+  "46EBB729": "sceUmdCheckMedium"
+ },
+ "sceUsb": {
+  "586DB82C": "sceUsbActivate",
+  "AE5DE6AF": "sceUsbStart",
+  "C21645A4": "sceUsbGetState",
+  "C2464FA0": "sceUsbStop",
+  "C572A9C8": "sceUsbDeactivate"
+ },
+ "sceUsbCam": {
+  "03ED7A82": "sceUsbCamSetupMic",
+  "17F7B2FB": "sceUsbCamSetupVideo",
+  "3DC0088E": "sceUsbCamReadMic",
+  "41E73E95": "sceUsbCamPollReadVideoFrameEnd",
+  "5145868A": "sceUsbCamStopMic",
+  "574A8C3F": "sceUsbCamStartVideo",
+  "5778B452": "sceUsbCamGetMicDataLength",
+  "6CF32CB9": "sceUsbCamStopVideo",
+  "82A64030": "sceUsbCamStartMic",
+  "99D86281": "sceUsbCamReadVideoFrame",
+  "B048A67D": "sceUsbCamWaitReadMicEnd",
+  "F8847F60": "sceUsbCamPollReadMicEnd",
+  "F93C4669": "sceUsbCamAutoImageReverseSW"
+ },
+ "sceUtility": {
+  "0251B134": "sceUtilityScreenshotInitStart",
+  "16D02AF0": "sceUtilityNpSigninInitStart",
+  "2A2B3DE0": "sceUtilityLoadModule",
+  "2AD8E239": "sceUtilityMsgDialogInitStart",
+  "34B78343": "sceUtilityGetSystemParamString",
+  "3DFAEBA9": "sceUtilityOskShutdownStart",
+  "4B85C861": "sceUtilityOskUpdate",
+  "4DB1E739": "sceUtilityNetconfInitStart",
+  "50C4CD57": "sceUtilitySavedataInitStart",
+  "6332AA39": "sceUtilityNetconfGetStatus",
+  "67AF3428": "sceUtilityMsgDialogShutdownStart",
+  "86A03A27": "sceUtilityScreenshotContStart",
+  "86ABDB1B": "sceUtilityNpSigninGetStatus",
+  "8874DBE0": "sceUtilitySavedataGetStatus",
+  "91E70E35": "sceUtilityNetconfUpdate",
+  "95FC253B": "sceUtilityMsgDialogUpdate",
+  "9790B33C": "sceUtilitySavedataShutdownStart",
+  "9A1C91D7": "sceUtilityMsgDialogGetStatus",
+  "A5DA2406": "sceUtilityGetSystemParamInt",
+  "AB083EA9": "sceUtilityScreenshotUpdate",
+  "D4B95FFB": "sceUtilitySavedataUpdate",
+  "D81957B7": "sceUtilityScreenshotGetStatus",
+  "E19C97D6": "sceUtilityNpSigninShutdownStart",
+  "E49BFE92": "sceUtilityUnloadModule",
+  "F3F76017": "sceUtilityOskGetStatus",
+  "F3FBC572": "sceUtilityNpSigninUpdate",
+  "F6269B82": "sceUtilityOskInitStart",
+  "F88155F6": "sceUtilityNetconfShutdownStart",
+  "F9E0008C": "sceUtilityScreenshotShutdownStart"
+ },
+ "sceWlanDrv": {
+  "0C622081": "sceWlanGetEtherAddr",
+  "D7763699": "sceWlanGetSwitchState"
+ }
+}

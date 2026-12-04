@@ -1,0 +1,29 @@
+# Made from the game: never commit any of this
+port/gen/
+port/data/
+work/
+*.iso
+*.ISO
+*.cso
+*.CSO
+*EBOOT*.BIN
+*.dump
+*.pak
+*.izmv
+*.at3
+*.pmf
+*.ptex
+
+# Build output
+port/build/
+port/build_dev/
+*.3dsx
+*.elf
+*.smdh
+*.cia
+*.map
+*.bnr
+
+# Python
+__pycache__/
+*.pyc

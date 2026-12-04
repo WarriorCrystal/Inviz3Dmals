@@ -1,0 +1,31 @@
+; GE -> PICA200 vertex shader.
+; The CPU decodes PSP vertices into (pos.xyz, uv, rgba8) and folds
+; world*view*proj, the PSP viewport and the 3DS screen rotation into `mvp`.
+
+.fvec mvp[4]            ; c0-c3
+.fvec k                 ; c4: (1, 1/255, 0, tiny), set by the CPU. A uniform, not a
+                        ; .constf: vskin.v.pica shares this register layout.
+.alias ones    k.xxxx
+.alias inv255  k.yyyy
+
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+.alias inpos v0
+.alias intc  v1
+.alias inclr v2
+
+.proc main
+	mov r0.xyz, inpos
+	mov r0.w,   ones
+
+	dp4 outpos.x, mvp[0], r0
+	dp4 outpos.y, mvp[1], r0
+	dp4 outpos.z, mvp[2], r0
+	dp4 outpos.w, mvp[3], r0
+
+	mov outtc0, intc
+	mul outclr, inv255, inclr
+	end
+.end
