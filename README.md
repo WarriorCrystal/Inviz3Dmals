@@ -31,6 +31,7 @@ playable on them, if it starts at all. They are not supported.
 - The bottom screen shows the game's artwork with the time, date and battery level.
 
 Known limits:
+- So far there's crashes in different parts of the game depending on each playthrough, will be further looked into in the future. Any PRs and contributions are appreciated.
 - Battles can run below full speed.
 - PSP message dialogs other than name entry confirm themselves.
 - Only the North American release (UCUS-98746) has been tested.
