@@ -13,6 +13,10 @@ Layout rules (delay slots, after tkdr-recomp):
   jal          : ra = pc+8; <slot>; f_target(c);
   jalr         : t = rs; rd = pc+8; <slot>; call_indirect(c, t);
   jr $ra       : <slot>; return;
+  bltzal etc.  : to another function: a call. Into its own function (hand-written
+                 assembly, e.g. the inflate routine): ra = pc+8 and a goto; every jr $ra of
+                 that function then switches on ra, so the local subroutine comes back to
+                 pc+8 instead of leaving the C function.
   jr other     : t = rs; <slot>; switch (t) { case label: goto ...; default: call_indirect; return; }
 A label on a delay slot gets a second copy of the slot after the branch.
 """
@@ -43,6 +47,11 @@ class Emitter:
             return f'{{ f_{t:08X}(c); return; }}'
         return f'{{ call_indirect(c, {t:#x}u); return; }}'
 
+    def branch_ref(self, ins, f):
+        if ins.link and not f.entry <= ins.target < f.end:
+            return f'{{ {self.call_ref(ins.target)} }}'
+        return self.target_ref(ins.target, f)
+
     def call_ref(self, t):
         if t in self.p.stubs:
             return f'hle_call(c, {self.p.stub_index[t]});'
@@ -72,6 +81,11 @@ class Emitter:
                 out.append(f'    case {a:#x}u: goto L_{a:08X};')
             out.append('    default: break; } }')
         labels = set(f.labels)
+        # return addresses of branch-and-links that stay inside this function
+        links = sorted({pc + 8 for pc in range(f.entry, f.end, 4)
+                        if p.insns[pc].kind in (mips.BRANCH, mips.BRANCH_LIKELY) and p.insns[pc].link
+                        and f.entry <= p.insns[pc].target < f.end and pc + 8 < f.end})
+        labels.update(links)
         # a label on a delay slot means the fall-through must skip the copied slot
         for pc in range(f.entry, f.end, 4):
             ins = p.insns[pc]
@@ -91,10 +105,10 @@ class Emitter:
             nxt = pc + 8
             if k == mips.BRANCH:
                 link = f' c->r[31] = {nxt:#x}u;' if ins.link else ''
-                out.append(f'  {{ int t = {ins.cond};{link} {ds} if (t) {self.target_ref(ins.target, f)} }}')
+                out.append(f'  {{ int t = {ins.cond};{link} {ds} if (t) {self.branch_ref(ins, f)} }}')
             elif k == mips.BRANCH_LIKELY:
                 link = f' c->r[31] = {nxt:#x}u;' if ins.link else ''
-                out.append(f'  {{{link} if ({ins.cond}) {{ {ds} {self.target_ref(ins.target, f)} }} }}')
+                out.append(f'  {{{link} if ({ins.cond}) {{ {ds} {self.branch_ref(ins, f)} }} }}')
             elif k == mips.JUMP:
                 out.append(f'  {ds} {self.target_ref(ins.target, f)}')
             elif k == mips.CALL:
@@ -103,7 +117,10 @@ class Emitter:
                 link = f' c->r[{ins.link}] = {nxt:#x}u;' if ins.link else ''
                 out.append(f'  {{ uint32_t t = c->r[{ins.reg}];{link} {ds} call_indirect(c, t); }}')
             elif k == mips.JR:
-                if ins.reg == 31:
+                if ins.reg == 31 and links:
+                    cases = ' '.join(f'case {a:#x}u: goto L_{a:08X};' for a in links)
+                    out.append(f'  {{ uint32_t t = c->r[31]; {ds} switch (t) {{ {cases} default: return; }} }}')
+                elif ins.reg == 31:
                     out.append(f'  {ds} return;')
                 else:
                     cases = f.jumptables.get(pc)

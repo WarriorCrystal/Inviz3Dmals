@@ -20,6 +20,7 @@ import os
 import struct
 import subprocess
 import sys
+import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -93,8 +94,15 @@ def main():
             '-frames:v', '1', f'{meta}/icon.png')
     else:   # the "Z" badge from ICON0's centre
         run(*ff, '-i', f'{meta}/icon0.png', '-vf', 'crop=56:56:34:9,scale=48:48:flags=lanczos', f'{meta}/icon.png')
-    run(*ff, '-i', f'{meta}/snd0.at3', '-t', '3', '-af', 'afade=t=out:st=2.5:d=0.5', '-ar', '32730',
-        '-ac', '2', '-c:a', 'pcm_s16le', f'{meta}/banner.wav')
+    # The HOME Menu only plays banner sounds of up to 3 seconds. ffmpeg's timestamps for this
+    # ATRAC3plus file run at half speed (so -t 3 gives 6 s): count samples instead (asetpts).
+    # 2.8 s also keeps the whole banner under 512 KB.
+    run(*ff, '-i', f'{meta}/snd0.at3', '-af', 'asetpts=N/SR/TB,atrim=0:2.8,afade=t=out:st=2.3:d=0.5',
+        '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', f'{meta}/banner.wav')
+    with wave.open(f'{meta}/banner.wav') as w:
+        secs = w.getnframes() / w.getframerate()
+    if not 0.5 < secs <= 3:
+        sys.exit(f'banner sound is {secs:.2f} s long; the HOME Menu needs 3 s or less')
     run(tool('bannertool'), 'makebanner', '-i', f'{meta}/banner.png', '-a', f'{meta}/banner.wav',
         '-o', f'{meta}/banner.bnr')
     run(tool('bannertool'), 'makesmdh', '-s', 'inviZimals', '-l', 'inviZimals - New 3DS port',

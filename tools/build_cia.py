@@ -3,7 +3,7 @@
 
     python tools/build_cia.py --iso Game.iso --eboot EBOOT.dump [--work work] [--jobs 8] [--force]
 
-Steps (each one is skipped when its output already exists, so an interrupted build
+Steps (3 to 7 are skipped when their output already exists, so an interrupted build
 can simply be run again; --force redoes everything):
   1. recompile the decrypted game code to C          -> port/gen/, port/data/image.bin
   2. build the 3DS program with devkitPro            -> port/invizimals.elf
@@ -83,8 +83,8 @@ def main():
     os.makedirs(work, exist_ok=True)
 
     step(1, 'recompile the game code')
-    if not done(os.path.join(PORT, 'data', 'image.bin'), a.force):
-        run(*PY, os.path.join(HERE, 'recomp', 'main.py'), a.eboot, os.path.join(PORT, 'gen'))
+    # always: it takes seconds, and a newer recompiler must not be left with old generated code
+    run(*PY, os.path.join(HERE, 'recomp', 'main.py'), a.eboot, os.path.join(PORT, 'gen'))
 
     step(2, 'build the 3DS program')
     make()
